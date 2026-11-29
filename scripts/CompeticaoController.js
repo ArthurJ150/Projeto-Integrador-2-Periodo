@@ -4,9 +4,11 @@ import { Maratona } from "./Maratona.js";
 import { TrailRunning } from "./TrailRunning.js";
 
 export class CompeticaoController {
+    // Mantém em memória os atletas e as competições do sistema.
     #vetCompeticoes;
     #vetAtletas;
 
+    // Inicializa as listas vazias e restaura os dados persistidos.
     constructor() {
         this.#vetCompeticoes = [];
         this.#vetAtletas = [];
@@ -15,10 +17,12 @@ export class CompeticaoController {
     }
 
     // ---------- Métodos para Atletas ----------
+    // Localiza um atleta pelo documento de identidade.
     consultarAtleta(docIdentidade) {
         return this.#vetAtletas.find(atleta => atleta.docIdentidade === docIdentidade);
     }
 
+    // Cadastra um atleta novo, impedindo documentos repetidos.
     cadastrarAtleta(nome, dataNascimento, nacionalidade, modalidade, docIdentidade) {
         let atleta = this.consultarAtleta(docIdentidade);
         if (atleta === undefined) {
@@ -29,6 +33,7 @@ export class CompeticaoController {
         return false;
     }
 
+    // Atualiza os dados de um atleta já cadastrado.
     atualizarAtleta(docIdentidade, nome, dataNascimento, nacionalidade, modalidade) {
         let atleta = this.consultarAtleta(docIdentidade);
         if (atleta !== undefined) {
@@ -50,6 +55,7 @@ export class CompeticaoController {
         return false;
     }
 
+    // Desativa o atleta em vez de apagá-lo para preservar seu histórico.
     excluirAtleta(docIdentidade) {
         //IMPORTANTE: a função de exlcuir um atleta não o remove do sistema, apenas muda seu status para desabilitado
         // Isso é feito para manter o histórico de participações do atleta em competições
@@ -63,6 +69,7 @@ export class CompeticaoController {
         return false;
     }
 
+    // Calcula a idade atual a partir da data de nascimento no formato ISO.
     calcularIdade(dataNascimento) {
         if (!/^\d{4}-\d{2}-\d{2}$/.test(dataNascimento)) {
             return null;
@@ -76,6 +83,7 @@ export class CompeticaoController {
         return hoje.getFullYear() - ano - Number(aniversarioPendente);
     }
 
+    // Formata os atletas ativos em objetos usados pela View.
     listarAtletas() {
         var vetObjLiteraisAtletals = [];
         this.#vetAtletas.forEach(atleta => {
@@ -93,6 +101,7 @@ export class CompeticaoController {
         return vetObjLiteraisAtletals;
     }
 
+    // Filtra atletas habilitados pela modalidade informada.
     filtrarAtletasPorModalidade(modalidade) {
         var vetObjLiteraisAtletals = [];
         this.#vetAtletas.forEach(atleta => {
@@ -108,6 +117,7 @@ export class CompeticaoController {
         return vetObjLiteraisAtletals;
     }
 
+    // Filtra atletas habilitados pelo texto do nome.
     filtrarAtletasPorNome(nome) {
         var vetObjLiteraisAtletals = [];
         this.#vetAtletas.forEach(atleta => {
@@ -123,6 +133,7 @@ export class CompeticaoController {
         return vetObjLiteraisAtletals;
     }
 
+    // Lista as competições nas quais um atleta participou.
     mostrarCompeticoesParticipadasPorAtleta(docIdentidade) {
         let atleta = this.consultarAtleta(docIdentidade);
         if (atleta !== undefined) {
@@ -143,10 +154,12 @@ export class CompeticaoController {
     }
 
     // ---------- Métodos para Competições ----------
+    // Localiza uma competição pelo nome.
     consultarCompeticao(nome) {
         return this.#vetCompeticoes.find(competicao => competicao.nome === nome);
     }
 
+    // Cria uma Maratona nova quando o nome ainda não existe.
     cadastrarMaratona(nome, local, data, distancia, capacidade, altimetria, percursoUrbano) {
         let competicao = this.consultarCompeticao(nome);
         if (competicao === undefined) {
@@ -157,6 +170,7 @@ export class CompeticaoController {
         return false;
     }
 
+    // Usa o nome anterior para localizar a prova durante uma renomeação e evitar nomes duplicados.
     // Usa o nome anterior para localizar a prova durante uma renomeação e evitar nomes duplicados.
     editarMaratona(nome, local, data, distancia, capacidade, altimetria, percursoUrbano, nomeAnterior = nome) {
         let competicao = this.consultarCompeticao(nomeAnterior);
@@ -191,6 +205,7 @@ export class CompeticaoController {
         return false;
     }
 
+    // Cria um Trail Running novo quando o nome ainda não existe.
     cadastrarTrailRunning(nome, local, data, distancia, capacidade, tipoTerreno, nivelDificuldade, checkpoints, tipoDisputa) {
         let competicao = this.consultarCompeticao(nome);
         if (competicao === undefined) {
@@ -201,6 +216,7 @@ export class CompeticaoController {
         return false;
     }
 
+    // Atualiza os dados específicos de um Trail Running existente.
     // Usa o nome anterior para localizar a prova durante uma renomeação e evitar nomes duplicados.
     editarTrailRunning(nome, local, data, distancia, capacidade, tipoTerreno, nivelDificuldade, checkpoints, tipoDisputa, nomeAnterior = nome) {
         let competicao = this.consultarCompeticao(nomeAnterior);
@@ -241,6 +257,7 @@ export class CompeticaoController {
         return false;
     }
 
+    // Remove uma competição da lista em memória.
     deletarCompeticao(nome) {
         let competicao = this.consultarCompeticao(nome);
         if (competicao !== undefined) {
@@ -252,6 +269,7 @@ export class CompeticaoController {
         return false;
     }
 
+    // Inscreve um atleta em uma competição, respeitando as regras do modelo.
     cadastrarAtletaEmCompeticao(nomeCompeticao, docIdentidade) {
         let competicao = this.consultarCompeticao(nomeCompeticao);
         let atleta = this.consultarAtleta(docIdentidade);
@@ -263,6 +281,7 @@ export class CompeticaoController {
         return false;
     }
 
+    // Remove a inscrição de um atleta em uma competição.
     // A ação Remover da tabela precisa atualizar o modelo e persistir a remoção.
     removerAtletaDaCompeticao(nomeCompeticao, docIdentidade) {
         let competicao = this.consultarCompeticao(nomeCompeticao);
@@ -274,6 +293,7 @@ export class CompeticaoController {
         return false;
     }
 
+    // Retorna competições filtradas pela modalidade.
     filtrarCompeticoesPorModalidade(modalidade) {
         let vetObjLiteraisCompeticoes = [];
         this.#vetCompeticoes.forEach(competicao => {
@@ -300,6 +320,7 @@ export class CompeticaoController {
         return vetObjLiteraisCompeticoes;
     }
 
+    // Retorna competições cujo nome contém o texto pesquisado.
     filtrarCompeticoesPorNome(nome) {
         let vetObjLiteraisCompeticoes = [];
         this.#vetCompeticoes.forEach(competicao => {
@@ -317,6 +338,7 @@ export class CompeticaoController {
         return vetObjLiteraisCompeticoes;
     }
 
+    // Serializa atletas e competições e grava ambos no localStorage.
     salvarLocalStorage() {
         let strJSONVetAtletas = "[";
         for (let i = 0; i < this.#vetAtletas.length; i++) {
@@ -339,6 +361,7 @@ export class CompeticaoController {
         localStorage.setItem("competicoesSalvas", strJSONVetCompeticoes);
     }
 
+    // Restaura os objetos após ler os dados em JSON do localStorage.
     // Reconstrói os modelos com os campos salvos e resolve os vínculos pelos documentos.
     // Os dados de exemplo substituíam os registros do usuário a cada recarregamento.
     carregarDados() {

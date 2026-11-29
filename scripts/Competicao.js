@@ -1,6 +1,7 @@
 import { Atleta } from "./Atleta.js";
 
 export class Competicao {
+    // Guarda os dados comuns a todas as modalidades de competição.
     #nome;
     #local;
     #data;
@@ -8,6 +9,7 @@ export class Competicao {
     #capacidade;
     #participantes;
 
+    // Inicializa a competição e valida os dados numéricos positivos.
     constructor(nome, local, data, distancia, capacidade, participantes = []) {
         this.#nome = nome;
         this.#local = local;
@@ -18,9 +20,11 @@ export class Competicao {
         if (capacidade > 0) {
             this.#capacidade = capacidade;
         }
+        // Copia a lista para preservar o encapsulamento dos participantes.
         this.#participantes = participantes.slice();
     }
 
+    // Permitem consultar os campos privados da competição.
     get nome() {
         return this.#nome;
     }
@@ -45,6 +49,7 @@ export class Competicao {
         return this.#participantes.slice();
     }
 
+    // Permitem atualizar os campos principais da competição.
     set nome(nome) {
         this.#nome = nome;
     }
@@ -69,6 +74,7 @@ export class Competicao {
         }
     }
 
+    // Inscreve um atleta somente quando ele é válido e ainda existe vaga.
     adicionarParticipante(atleta) {
         if (this.#participantes.length < this.#capacidade) {
             if (atleta instanceof Atleta && atleta.habilitado && !this.#participantes.includes(atleta)) {
@@ -79,6 +85,7 @@ export class Competicao {
         return false;
     }
 
+    // Remove um atleta já inscrito e indica se a remoção aconteceu.
     removerParticipante(atleta) {
         if (atleta instanceof Atleta) {
             const index = this.#participantes.indexOf(atleta);
@@ -90,6 +97,7 @@ export class Competicao {
         return false;
     }
 
+    // Gera um resumo textual reutilizado pelas modalidades específicas.
     gerarResumo() {
         return `Corrida: ${this.#nome}
         \nLocal: ${this.#local}
@@ -98,6 +106,7 @@ export class Competicao {
         \nCapacidade: ${this.#capacidade} participantes
         \nParticipantes: ${this.#participantes.map((atleta) => atleta.nome).join(", ")}`;
     }
+    // Converte a competição e seus participantes em dados JSON persistíveis.
     stringify() {
         return JSON.stringify({
             nome: this.#nome,

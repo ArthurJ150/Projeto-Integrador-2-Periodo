@@ -1,4 +1,5 @@
 export class Atleta {
+    // Campos privados que representam os dados principais do atleta.
     #nome;
     #dataNascimento;
     #nacionalidade;
@@ -6,6 +7,7 @@ export class Atleta {
     #docIdentidade;
     #habilitado = true;
 
+    // Inicializa o atleta e registra a primeira modalidade informada.
     constructor(nome, dataNascimento, nacionalidade, modalidade = [], docIdentidade) {
         this.#nome = nome;
         this.#dataNascimento = dataNascimento;
@@ -14,6 +16,7 @@ export class Atleta {
         this.adicionarModalidade(modalidade);
     }
 
+    // Métodos de acesso permitem consultar ou alterar os dados encapsulados.
     get nome() {
         return this.#nome;
     }
@@ -54,11 +57,13 @@ export class Atleta {
         this.#habilitado = habilitado;
     }
 
+    // Adiciona uma modalidade à lista de modalidades do atleta.
     adicionarModalidade(modalidade) {
         this.#modalidade.push(modalidade);
         return true;
     }
 
+    // Remove uma modalidade existente e informa se a operação foi realizada.
     removerModalidade(modalidade) {
         const index = this.#modalidade.indexOf(modalidade);
         if (index !== -1) {
@@ -68,6 +73,7 @@ export class Atleta {
         return false;
     }
 
+    // Monta uma representação legível das informações do atleta.
     toString() {
         return `Nome: ${this.#nome}
         \nData de Nascimento: ${this.#dataNascimento}
@@ -76,6 +82,7 @@ export class Atleta {
         \nDocumento de Identidade: ${this.#docIdentidade}`;
     }
 
+    // Converte os dados do atleta para JSON para serem persistidos.
     stringify() {
     return JSON.stringify({
         nome: this.#nome,

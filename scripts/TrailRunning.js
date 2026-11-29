@@ -1,11 +1,13 @@
 import { Competicao } from "./Competicao.js";
 
 export class TrailRunning extends Competicao {
+    // Campos exclusivos da modalidade Trail Running.
     #tipoTerreno;
     #nivelDificuldade;
     #checkpoints;
     #tipoDisputa;
 
+    // Inicializa os dados comuns e detalhes específicos do percurso.
     constructor(nome, local, data, distancia, capacidade, tipoTerreno, nivelDificuldade, checkpoints, tipoDisputa, participantes) {
         super(nome, local, data, distancia, capacidade, participantes);
         this.#tipoTerreno = tipoTerreno;
@@ -16,6 +18,7 @@ export class TrailRunning extends Competicao {
         this.#tipoDisputa = tipoDisputa;
     }
 
+    // Permitem consultar os dados específicos do Trail Running.
     get tipoTerreno() {
         return this.#tipoTerreno;
     }
@@ -32,6 +35,7 @@ export class TrailRunning extends Competicao {
         return this.#tipoDisputa;
     }
 
+    // Permitem alterar os dados específicos do Trail Running.
     set tipoTerreno(tipoTerreno) {
         this.#tipoTerreno = tipoTerreno;
     }
@@ -50,6 +54,7 @@ export class TrailRunning extends Competicao {
         this.#tipoDisputa = tipoDisputa;
     }
 
+    // Complementa o resumo geral com terreno, dificuldade e disputa.
     gerarResumo() {
         return `${super.gerarResumo()}
         \nTipo de Terreno: ${this.#tipoTerreno}
@@ -57,6 +62,7 @@ export class TrailRunning extends Competicao {
         \nCheckpoints: ${this.#checkpoints}
         \nTipo de Disputa: ${this.#tipoDisputa}`;
     }
+    // Inclui a modalidade e seus campos exclusivos na serialização.
     stringify() {
         return JSON.stringify({
             ...JSON.parse(super.stringify()),
