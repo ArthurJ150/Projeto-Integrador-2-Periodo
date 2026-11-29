@@ -26,8 +26,8 @@ export class Maratona extends Competicao {
         this.#percursoUrbano = percursoUrbano;
     }
 
-    toString() {
-        return `${super.toString()}
+    gerarResumo() {
+        return `${super.gerarResumo()}
         \nAltimetria: ${this.#altimetria} m
         \nPercurso Urbano: ${this.#percursoUrbano ? "Sim" : "Não"}`;
     }

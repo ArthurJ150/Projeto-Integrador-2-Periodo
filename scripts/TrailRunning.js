@@ -50,8 +50,8 @@ export class TrailRunning extends Competicao {
         this.#tipoDisputa = tipoDisputa;
     }
 
-    toString() {
-        return `${super.toString()}
+    gerarResumo() {
+        return `${super.gerarResumo()}
         \nTipo de Terreno: ${this.#tipoTerreno}
         \nNível de Dificuldade: ${this.#nivelDificuldade}
         \nCheckpoints: ${this.#checkpoints}

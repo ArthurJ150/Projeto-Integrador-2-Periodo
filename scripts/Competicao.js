@@ -90,7 +90,7 @@ export class Competicao {
         return false;
     }
 
-    toString() {
+    gerarResumo() {
         return `Corrida: ${this.#nome}
         \nLocal: ${this.#local}
         \nData: ${this.#data}
