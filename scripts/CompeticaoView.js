@@ -19,7 +19,6 @@ const totalOcupadas = document.getElementById("totalOcupadas");
 const inPesquisa = document.getElementById("inPesquisa");
 const slModalidades = document.getElementById("slModalidades");
 const cards = document.getElementById("cards");
-const modeloCard = document.getElementById("modeloCard");
 const btnAdicionar = document.getElementById("btnAdicionar");
 const cardAdicionar = document.getElementById("cardAdicionar");
 const textoCardAdicionar = document.getElementById("textoCardAdicionar");
@@ -36,14 +35,12 @@ const formInscricao = document.getElementById("formInscricao");
 const modalInscricao = document.getElementById("modalInscricao");
 const pesquisaInscritos = document.getElementById("pesquisaInscritos");
 const linhasInscritos = document.getElementById("linhasInscritos");
-const modeloInscrito = document.getElementById("modeloInscrito");
 
 const perfilAtleta = document.getElementById("perfilAtleta");
 const tituloPerfilAtleta = document.getElementById("tituloPerfilAtleta");
 const btnVoltarDoPerfilAtleta = document.getElementById("voltarDoPerfilAtleta");
 const btnEditarAtleta = document.getElementById("editarAtleta");
 const competicoesDoAtleta = document.getElementById("competicoesDoAtleta");
-const modeloCompeticaoDoAtleta = document.getElementById("modeloCompeticaoDoAtleta");
 const mensagemPerfilAtleta = document.getElementById("mensagemPerfilAtleta");
 
 const cadastroCompeticao = document.getElementById("cadastroCompeticao");
@@ -69,6 +66,60 @@ let tipoCompeticaoAberta;
 let atletaAberto;
 let atletaSelecionado;
 
+function criarCard() {
+    let elemento = document.createElement("article");
+    elemento.className = "card";
+    elemento.innerHTML = `
+        <div class="card-topo">
+            <div class="card-modalidade">
+                <span class="card-iniciais" aria-hidden="true" hidden></span>
+                <span class="card-etiqueta"></span>
+            </div>
+
+            <p class="card-resumo"></p>
+        </div>
+
+        <div class="card-conteudo">
+            <h2></h2>
+            <p class="card-primeira-info"></p>
+            <p class="card-segunda-info"></p>
+        </div>
+
+        <div class="card-rodape">
+            <button type="button"></button>
+        </div>
+    `;
+    return elemento;
+}
+
+function criarLinhaInscrito() {
+    let elemento = document.createElement("tr");
+    elemento.innerHTML = `
+        <th scope="row"></th>
+        <td></td>
+        <td></td>
+        <td></td>
+        <td class="acoes-inscrito">
+            <button type="button" class="ficha-inscrito">Ficha</button>
+            <button type="button" class="remover-inscrito">Remover</button>
+        </td>
+    `;
+    return elemento;
+}
+
+function criarItemCompeticao() {
+    let elemento = document.createElement("li");
+    elemento.className = "competicao-do-atleta";
+    elemento.innerHTML = `
+        <div>
+            <strong></strong>
+            <p></p>
+        </div>
+        <span class="status-competicao-atleta"></span>
+    `;
+    return elemento;
+}
+
 // ---------- Listagens e relatório ----------
 function criarCardsCompeticao() {
     let modalidade = slModalidades.value;
@@ -82,11 +133,10 @@ function criarCardsCompeticao() {
     let quantidade = 0;
     for (let dados of competicoes) {
         if (normalizar(dados.nome).includes(busca) || normalizar(dados.local).includes(busca)) {
-            let competicao = controller.consultarCompeticao(dados.nome);
-            let inscritos = competicao.participantes.length;
-            let vagas = Math.max(0, dados.capacidade - inscritos);
-            // Copia o modelo de card que já existe no HTML.
-            let card = modeloCard.content.firstElementChild.cloneNode(true);
+            let inscritos = dados.qtdInscritos;
+            let vagas = dados.vagasDisponiveis;
+            // Cria os elementos do card.
+            let card = criarCard();
             card.querySelector("h2").textContent = dados.nome;
             card.querySelector(".card-etiqueta").textContent = dados.modalidade;
             let unidade = " vagas";
@@ -117,14 +167,14 @@ function criarCardsAtletas() {
     let busca = normalizar(inPesquisa.value);
     let modalidade = slModalidades.value;
     let atletas = controller.listarAtletas();
+    if (modalidade !== "") {
+        atletas = controller.filtrarAtletasPorModalidade(modalidade);
+    }
     cards.innerHTML = "";
     let quantidade = 0;
     for (let atleta of atletas) {
-        if (modalidade !== "" && !modalidadesDoAtleta(atleta).includes(modalidade)) {
-            continue;
-        }
         if (normalizar(atleta.nome).includes(busca) || normalizar(atleta.nacionalidade).includes(busca)) {
-            let card = modeloCard.content.firstElementChild.cloneNode(true);
+            let card = criarCard();
             card.classList.add("card-atleta");
             card.querySelector(".card-iniciais").textContent = iniciaisDoNome(atleta.nome);
             card.querySelector(".card-iniciais").hidden = false;
@@ -159,10 +209,9 @@ function criarRelatorio() {
     let somaOcupadas = 0;
 
     for (const dados of controller.filtrarCompeticoesPorNome("")) {
-        const competicao = controller.consultarCompeticao(dados.nome);
         const vagas = dados.capacidade;
-        const ocupadas = competicao.participantes.length;
-        const disponiveis = Math.max(0, vagas - ocupadas);
+        const ocupadas = dados.qtdInscritos;
+        const disponiveis = dados.vagasDisponiveis;
 
         const linha = document.createElement("tr");
         const nome = document.createElement("th");
@@ -230,25 +279,11 @@ function atualizarCards() {
 // ---------- Funções auxiliares ----------
 function normalizar(texto) {
     if (!texto) return "";
-    // A normalização permite pesquisar nomes com ou sem acentos.
-    return texto.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-}
-
-function modalidadesDoAtleta(atleta) {
-    let lista = [];
-    let modalidadesAtleta = atleta.modalidade;
-    for (let i = 0; i < modalidadesAtleta.length; i++) {
-        if (Array.isArray(modalidadesAtleta[i])) {
-            modalidadesAtleta = modalidadesAtleta.concat(modalidadesAtleta[i]);
-        } else if (modalidadesAtleta[i]) {
-            lista.push(modalidadesAtleta[i]);
-        }
-    }
-    return lista;
+    return texto.trim().toLowerCase();
 }
 
 function textoModalidades(atleta) {
-    let lista = modalidadesDoAtleta(atleta);
+    let lista = atleta.modalidade;
     if (lista.length === 0) {
         return "Sem modalidade";
     }
@@ -285,20 +320,11 @@ function textoIdade(idade) {
     return idade + " anos";
 }
 
-function dataISO(data = "") {
-    if (!data) return "";
-    if (data.includes("/")) {
-        let partes = data.split("/");
-        return partes[2] + "-" + partes[1] + "-" + partes[0];
-    }
-    return data;
-}
-
 function formatarData(data) {
     if (!data) {
         return "Não informada";
     }
-    let partes = dataISO(data).split("-");
+    let partes = data.split("-");
     if (partes.length === 3) {
         return partes[2] + "/" + partes[1] + "/" + partes[0];
     }
@@ -333,7 +359,7 @@ function nascimentoValido(data) {
 }
 
 function diasAte(data) {
-    return (Date.parse(dataISO(data)) - Date.parse(hojeISO())) / 86400000;
+    return (Date.parse(data) - Date.parse(hojeISO())) / 86400000;
 }
 
 // Deixa visível apenas a seção desejada.
@@ -386,7 +412,7 @@ function abrirPerfilCompeticao(nome, modalidade) {
 
 function atualizarPerfilCompeticao(aviso = "") {
     const competicao = controller.consultarCompeticao(competicaoAberta);
-    const inscritos = competicao.participantes.length;
+    const inscritos = competicao.qtdInscritos;
     const capacidade = competicao.capacidade;
     const detalhes = [formatarData(competicao.data), competicao.local, tipoCompeticaoAberta];
     if (competicao.distancia != null) {
@@ -427,10 +453,10 @@ function mostrarInscritos() {
     linhasInscritos.innerHTML = "";
     for (let atleta of inscritos) {
         if (normalizar(atleta.nome).includes(pesquisa)) {
-            let linha = modeloInscrito.content.firstElementChild.cloneNode(true);
+            let linha = criarLinhaInscrito();
             let celulas = linha.querySelectorAll("td");
             linha.querySelector("th").textContent = atleta.nome;
-            celulas[0].textContent = textoIdade(controller.calcularIdade(atleta.dataNascimento));
+            celulas[0].textContent = textoIdade(atleta.idade);
             celulas[1].textContent = atleta.nacionalidade;
             celulas[2].textContent = textoModalidades(atleta);
             linha.querySelector(".ficha-inscrito").addEventListener("click", () => {
@@ -468,7 +494,7 @@ function abrirPerfilAtleta(documento, aviso = "") {
     const competicoes = controller.mostrarCompeticoesParticipadasPorAtleta(documento);
     competicoesDoAtleta.innerHTML = "";
     for (let competicao of competicoes) {
-        const item = modeloCompeticaoDoAtleta.content.firstElementChild.cloneNode(true);
+        const item = criarItemCompeticao();
         item.querySelector("strong").textContent = competicao.nome;
         item.querySelector("p").textContent =
             [formatarData(competicao.data), competicao.local, competicao.modalidade].join(" · ");
@@ -533,7 +559,7 @@ function abrirCadastroCompeticao() {
     campo("distanciaCompeticao").required = false;
     campo("checkpointsCompeticao").required = false;
     if (anterior !== undefined) {
-        vagasCompeticao.min = Math.max(1, anterior.participantes.length);
+        vagasCompeticao.min = Math.max(1, anterior.qtdInscritos);
         campo("distanciaCompeticao").required = anterior.distancia != null;
         campo("checkpointsCompeticao").required = anterior.checkpoints != null;
     }
@@ -542,7 +568,7 @@ function abrirCadastroCompeticao() {
     if (anterior) {
         nomeCompeticao.value = anterior.nome;
         localCompeticao.value = anterior.local;
-        dataCompeticao.value = dataISO(anterior.data);
+        dataCompeticao.value = anterior.data;
         vagasCompeticao.value = valorCampo(anterior.capacidade);
         campo("distanciaCompeticao").value = valorCampo(anterior.distancia);
         campo("altimetriaCompeticao").value = valorCampo(anterior.altimetria);
@@ -583,7 +609,7 @@ function salvarCompeticao(evento) {
     let anterior = controller.consultarCompeticao(competicaoAberta);
     let minimo = 1;
     if (anterior !== undefined) {
-        minimo = Math.max(1, anterior.participantes.length);
+        minimo = Math.max(1, anterior.qtdInscritos);
     }
     if (!nome || !local || !data || capacidade < minimo) {
         exibirMensagem(erroCadastro, "Preencha o nome, o local, a data e um total de vagas válido.");
@@ -643,7 +669,7 @@ function abrirCadastroAtleta() {
     campo("tituloCadastroAtleta").textContent = anterior ? "Editar Atleta" : "Atleta";
     campo("voltarAtletas").textContent = anterior ? "← Voltar para a Ficha" : "← Voltar para Atletas";
     campo("rotuloModalidadeAtleta").textContent = anterior ? "Adicionar modalidade" : "Modalidade";
-    const existentes = anterior ? modalidadesDoAtleta(anterior) : [];
+    const existentes = anterior ? anterior.modalidade : [];
     let opcoes = [];
     for (let modalidade of modalidades) {
         if (!existentes.includes(modalidade)) {
@@ -657,7 +683,7 @@ function abrirCadastroAtleta() {
     if (anterior) {
         documento.value = anterior.docIdentidade;
         nomeAtleta.value = anterior.nome;
-        nascimentoAtleta.value = dataISO(anterior.dataNascimento);
+        nascimentoAtleta.value = anterior.dataNascimento;
         paisAtleta.value = anterior.nacionalidade;
     }
     mostrarTela(cadastroAtleta, nomeAtleta);
@@ -676,8 +702,8 @@ function salvarAtleta(evento) {
         return;
     }
 
-    // Na edição, o documento antigo é somente leitura e não é recadastrado.
-    if (!editando && !cpfValido(documento)) {
+    // O CPF deve ter 11 dígitos tanto no cadastro quanto na edição.
+    if (!cpfValido(documento)) {
         exibirMensagem(erroCadastroAtleta, "O CPF deve conter exatamente 11 dígitos, sem pontos ou traços.");
         return;
     }
@@ -713,11 +739,8 @@ function abrirCadastro() {
 // ---------- Inscrições ----------
 function buscarAtletasParaInscricao() {
     let busca = normalizar(campo("buscaAtletaInscricao").value);
-    let competicao = controller.consultarCompeticao(competicaoAberta);
-    let inscritos = competicao.participantes;
-    // Apenas atletas da modalidade da competição podem ser oferecidos.
-    let atletas = controller.listarAtletas().filter(atleta =>
-        modalidadesDoAtleta(atleta).includes(tipoCompeticaoAberta));
+    // O Controller já verifica modalidade, vagas e inscrições existentes.
+    let atletas = controller.listarAtletasDisponiveis(competicaoAberta);
     let listaAtletas = campo("resultadosAtletaInscricao");
     let confirmar = campo("confirmarInscricao");
     let mensagemBusca = campo("mensagemBuscaAtleta");
@@ -725,15 +748,8 @@ function buscarAtletasParaInscricao() {
     atletaSelecionado = undefined;
     confirmar.disabled = true;
     exibirMensagem(campo("erroInscricao"), "");
-    // Compara os documentos para não oferecer um atleta já inscrito.
     for (let atleta of atletas) {
-        let jaInscrito = false;
-        for (let inscrito of inscritos) {
-            if (inscrito.docIdentidade === atleta.docIdentidade) {
-                jaInscrito = true;
-            }
-        }
-        if (!jaInscrito && normalizar(atleta.nome).includes(busca)) {
+        if (normalizar(atleta.nome).includes(busca)) {
             let item = document.createElement("li");
             let botao = document.createElement("button");
             let nome = document.createElement("strong");
@@ -788,15 +804,6 @@ function abrirInscricao() {
 }
 
 function confirmarInscricao(documento, mensagemErro) {
-    let atleta = controller.consultarAtleta(documento);
-    if (atleta === undefined || !atleta.habilitado) {
-        exibirMensagem(campo("erroInscricao"), "Atleta indisponível para inscrição.");
-        return;
-    }
-    if (!modalidadesDoAtleta(atleta).includes(tipoCompeticaoAberta)) {
-        exibirMensagem(campo("erroInscricao"), "A modalidade do atleta deve ser compatível com a competição.");
-        return;
-    }
     if (executarOperacao(controller.cadastrarAtletaEmCompeticao(competicaoAberta, documento),
         campo("erroInscricao"), mensagemErro)) {
         modalInscricao.close();
@@ -813,7 +820,6 @@ function salvarNovoInscrito(evento) {
     const data = campo("nascimentoNovoInscrito").value;
     const modalidade = campo("modalidadeNovoInscrito").value;
     const erro = campo("erroInscricao");
-    const prova = controller.consultarCompeticao(competicaoAberta);
     if (!documento || !nome || !pais || !data || !modalidade) {
         exibirMensagem(erro, "Preencha os dados do novo atleta.");
         return;
@@ -826,17 +832,25 @@ function salvarNovoInscrito(evento) {
         exibirMensagem(erro, "A data de nascimento não pode ser posterior à data atual.");
         return;
     }
-    if (modalidade !== tipoCompeticaoAberta) {
-        exibirMensagem(erro, "A modalidade do atleta deve ser compatível com a competição.");
-        return;
-    }
-    if (prova.participantes.length >= prova.capacidade) {
-        exibirMensagem(erro, "A competição está sem vagas.");
-        return;
-    }
-    if (executarOperacao(controller.cadastrarAtleta(nome, data, pais, modalidade, documento),
-        erro, "Já existe um atleta com esse documento. Use a opção Atleta Cadastrado.")) {
-        confirmarInscricao(documento, "O atleta foi cadastrado. Use Atleta Cadastrado para inscrevê-lo.");
+    let resultado = controller.cadastrarNovoInscrito(competicaoAberta, nome, data, pais, modalidade, documento);
+    switch (resultado) {
+        case "SUCESSO":
+            atualizarContadores();
+            modalInscricao.close();
+            pesquisaInscritos.value = "";
+            atualizarPerfilCompeticao("Atleta inscrito.");
+            break;
+        case "SEM_VAGAS":
+            exibirMensagem(erro, "A competição está sem vagas.");
+            break;
+        case "MODALIDADE_INCOMPATIVEL":
+            exibirMensagem(erro, "A modalidade do atleta deve ser compatível com a competição.");
+            break;
+        case "CPF_EXISTENTE":
+            exibirMensagem(erro, "Já existe um atleta com esse documento. Use a opção Atleta Cadastrado.");
+            break;
+        default:
+            exibirMensagem(erro, "O atleta está indisponível para inscrição.");
     }
 }
 
