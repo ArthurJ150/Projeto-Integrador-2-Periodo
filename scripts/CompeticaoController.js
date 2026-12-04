@@ -14,6 +14,7 @@ export class CompeticaoController {
         this.#vetAtletas = [];
 
         this.carregarDados();
+
     }
 
     // ---------- Métodos para Atletas ----------
@@ -340,116 +341,92 @@ export class CompeticaoController {
 
     // Salva os dois vetores, inclusive quando estiverem vazios.
     salvarLocalStorage() {
-        let atletasSalvos = [];
-        let competicoesSalvas = [];
+        let strJSONVetCompeticoes = "[";
 
-        for (let atleta of this.#vetAtletas) {
-            atletasSalvos.push(JSON.parse(atleta.stringify()));
+        for (let i = 0; i < this.#vetCompeticoes.length; i++) {
+            strJSONVetCompeticoes += this.#vetCompeticoes[i].stringify();
+
+            if (i < this.#vetCompeticoes.length - 1) {
+                strJSONVetCompeticoes += ",";
+            }
         }
 
-        // Polimorfismo: cada competição executa o stringify da sua classe.
-        for (let competicao of this.#vetCompeticoes) {
-            competicoesSalvas.push(JSON.parse(competicao.stringify()));
+        strJSONVetCompeticoes += "]";
+        localStorage.setItem("competicoesSalvas", strJSONVetCompeticoes);
+
+
+        let strJSONVetAtletas = "[";
+
+        for (let i = 0; i < this.#vetAtletas.length; i++) {
+            strJSONVetAtletas += this.#vetAtletas[i].stringify();
+
+            if (i < this.#vetAtletas.length - 1) {
+                strJSONVetAtletas += ",";
+            }
         }
 
-        localStorage.setItem("atletasSalvos", JSON.stringify(atletasSalvos));
-        localStorage.setItem("competicoesSalvas", JSON.stringify(competicoesSalvas));
+        strJSONVetAtletas += "]";
+        localStorage.setItem("atletasSalvos", strJSONVetAtletas);
     }
 
     carregarDados() {
-        let strAtletas = localStorage.getItem("atletasSalvos");
-        let strCompeticoes = localStorage.getItem("competicoesSalvas");
-        this.#vetAtletas = [];
-        this.#vetCompeticoes = [];
+        let vetAtletasSalvos = [];
+        let vetCompeticoesSalvas = [];
 
-        // Dados fictícios apenas quando ainda não existe nenhum salvamento.
-        if (strAtletas === null && strCompeticoes === null) {
-            let atleta1 = new Atleta("Mariana Costa", "1998-04-12", "Brasil", "Maratona", "00000100001");
-            let atleta2 = new Atleta("Lucas Almeida", "1995-09-20", "Brasil", "Trail Running", "00000100002");
-            let atleta3 = new Atleta("Sofia Martins", "2001-02-15", "Portugal", "Maratona", "00000100003");
-            let atleta4 = new Atleta("Pedro Nunes", "1999-07-08", "Brasil", "Trail Running", "00000100004");
-            atleta1.adicionarModalidade("Trail Running");
-            this.#vetAtletas.push(atleta1, atleta2, atleta3, atleta4);
-
-            let maratona = new Maratona("Maratona de Vitória", "Vitória - ES", "2027-03-14", 42.195, 40, 150, true);
-            let trail = new TrailRunning("Trail das Montanhas", "Santa Maria de Jetibá - ES", "2027-04-18", 21, 30, "Trilhas e montanhas", "Intermediário", 3, "Velocidade");
-            let maratona2 = new Maratona("Maratona Capixaba", "Vila Velha - ES", "2027-05-23", 42.195, 60, 80, true);
-            maratona.adicionarParticipante(atleta1);
-            maratona.adicionarParticipante(atleta3);
-            trail.adicionarParticipante(atleta2);
-            this.#vetCompeticoes.push(maratona, trail, maratona2);
-            this.salvarLocalStorage();
-            return;
+        if (localStorage.hasOwnProperty("atletasSalvos")) {
+            let strJSONVetAtletas = localStorage.getItem("atletasSalvos");
+            vetAtletasSalvos = JSON.parse(strJSONVetAtletas);
         }
 
-        // Primeiro recria os atletas, pois as competições usam esses objetos.
-        if (strAtletas !== null) {
-            let atletasSalvos = JSON.parse(strAtletas);
-            for (let dados of atletasSalvos) {
-                // A primeira modalidade vai no construtor; as demais são adicionadas.
-                let modalidades = dados.modalidade;
-                if (!Array.isArray(modalidades)) {
-                    modalidades = [modalidades];
-                }
-                // Compatibilidade com vetores de modalidades de versões antigas.
-                let modalidadesSimples = [];
-                for (let i = 0; i < modalidades.length; i++) {
-                    if (Array.isArray(modalidades[i])) {
-                        modalidades = modalidades.concat(modalidades[i]);
-                    } else if (modalidades[i]) {
-                        modalidadesSimples.push(modalidades[i]);
-                    }
-                }
-                let atleta = new Atleta(dados.nome, dados.dataNascimento, dados.nacionalidade,
-                    modalidadesSimples[0], dados.docIdentidade);
-                for (let i = 1; i < modalidadesSimples.length; i++) {
-                    atleta.adicionarModalidade(modalidadesSimples[i]);
-                }
-                if (dados.habilitado === false) {
-                    atleta.habilitado = false;
-                }
+        if (vetAtletasSalvos.length > 0) {
+            vetAtletasSalvos.forEach(objLitAtleta => {
+                let atleta = new Atleta(
+                    objLitAtleta.nome,
+                    objLitAtleta.dataNascimento,
+                    objLitAtleta.nacionalidade,
+                    objLitAtleta.modalidade,
+                    objLitAtleta.docIdentidade
+                );
+
+                atleta.habilitado = objLitAtleta.habilitado;
+
                 this.#vetAtletas.push(atleta);
-            }
+            });
+        } else {
+            this.#vetAtletas = [
+                new Atleta("Atleta 1", "1990-01-01", "Brasil", ["Maratona"], "00123456789"),
+                new Atleta("Atleta 2", "1985-05-15", "Argentina", ["Trail Running"], "00987654321")
+            ];
         }
 
-        // Depois recria as competições e recupera os participantes pelo documento.
-        if (strCompeticoes !== null) {
-            let competicoesSalvas = JSON.parse(strCompeticoes);
-            for (let dados of competicoesSalvas) {
-                let participantes = [];
-                if (dados.participantes) {
-                    for (let registro of dados.participantes) {
-                        // O stringify de Competicao salva cada participante como texto JSON.
-                        if (typeof registro === "string") {
-                            registro = JSON.parse(registro);
-                        }
-                        let atleta = this.consultarAtleta(registro.docIdentidade);
-                        if (atleta !== undefined && !participantes.includes(atleta)) {
-                            participantes.push(atleta);
-                        }
-                    }
-                }
+        if (localStorage.hasOwnProperty("competicoesSalvas")) {
+            let strJSONVetCompeticoes = localStorage.getItem("competicoesSalvas");
+            vetCompeticoesSalvas = JSON.parse(strJSONVetCompeticoes);
+        }
+        if (vetCompeticoesSalvas.length > 0) {
+            vetCompeticoesSalvas.forEach((objLitCompeticao, indice) => {
 
-                let competicao;
-                if (dados.modalidade === "Trail Running" ||
-                    (dados.modalidade == null && ("tipoTerreno" in dados || "nivelDificuldade" in dados ||
-                        "checkpoints" in dados || "tipoDisputa" in dados))) {
-                    competicao = new TrailRunning(dados.nome, dados.local, dados.data, dados.distancia,
-                        dados.capacidade, dados.tipoTerreno, dados.nivelDificuldade,
-                        dados.checkpoints, dados.tipoDisputa, participantes);
-                } else {
-                    competicao = new Maratona(dados.nome, dados.local, dados.data, dados.distancia,
-                        dados.capacidade, dados.altimetria, dados.percursoUrbano, participantes);
+                if (vetCompeticoesSalvas[indice].modalidade === "Trail Running") {
+                    this.#vetCompeticoes.push(new TrailRunning(objLitCompeticao.nome, objLitCompeticao.local, objLitCompeticao.data, objLitCompeticao.distancia, objLitCompeticao.capacidade, objLitCompeticao.tipoTerreno, objLitCompeticao.nivelDificuldade, objLitCompeticao.checkpoints, objLitCompeticao.tipoDisputa));
                 }
-                this.#vetCompeticoes.push(competicao);
-            }
+                if (vetCompeticoesSalvas[indice].modalidade === "Maratona") {
+                    this.#vetCompeticoes.push(new Maratona(objLitCompeticao.nome, objLitCompeticao.local, objLitCompeticao.data, objLitCompeticao.distancia, objLitCompeticao.capacidade, objLitCompeticao.altimetria, objLitCompeticao.percursoUrbano));
+                }
+            });
+        } else {
+            this.#vetCompeticoes = [
+                new TrailRunning("Campeonato Brasileiro", "São Paulo", "2023-08-15", 42, 100, "Montanhoso", "Difícil", 5, "Individual"),
+                new Maratona("Campeonato Estadual", "Rio de Janeiro", "2023-09-20", 42, 100, 350, true, [])
+            ];
         }
     }
 }
 
 /* -------------- Testes do localStorage --------------
-const controller = new CompeticaoController();
+
 controller.cadastrarAtleta("Atleta 3", "1995-03-20", "Chile", ["Maratona", "Trail Running"], "111222333");
 controller.cadastrarMaratona("Competição 3", "Local 3", "2023-12-20", 10, 200, 100, false); 
+const controller = new CompeticaoController();
 controller.salvarLocalStorage();
 */
+
