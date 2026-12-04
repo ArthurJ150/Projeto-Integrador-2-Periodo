@@ -434,11 +434,11 @@ export class CompeticaoController {
             });
         } else {
             this.#vetAtletas = [
-                new Atleta("Atleta 1", "1990-01-01", "Brasil", ["Maratona"], "00123456789"),
-                new Atleta("Atleta 2", "1985-05-15", "Argentina", ["Trail Running"], "00987654321"),
-                new Atleta("Atleta 3", "1995-03-20", "Chile", ["Maratona", "Trail Running"], "111222333"),
-                new Atleta("Atleta 4", "1992-07-10", "Uruguai", ["Maratona"], "444555666"),
-                new Atleta("Atleta 5", "1988-11-25", "Paraguai", ["Trail Running"], "777888999")
+                new Atleta("Atleta 1", "1990-01-01", "Brasil", ["Maratona"], "12312312312"),
+                new Atleta("Atleta 2", "1985-05-15", "Argentina", ["Trail Running"], "12312312398"),
+                new Atleta("Atleta 3", "1995-03-20", "Chile", ["Maratona", "Trail Running"], "12312312309"),
+                new Atleta("Atleta 4", "1992-07-10", "Uruguai", ["Maratona"], "12312312387"),
+                new Atleta("Atleta 5", "1988-11-25", "Paraguai", ["Trail Running"], "12312312354")
             ];
         }
 
