@@ -435,7 +435,10 @@ export class CompeticaoController {
         } else {
             this.#vetAtletas = [
                 new Atleta("Atleta 1", "1990-01-01", "Brasil", ["Maratona"], "00123456789"),
-                new Atleta("Atleta 2", "1985-05-15", "Argentina", ["Trail Running"], "00987654321")
+                new Atleta("Atleta 2", "1985-05-15", "Argentina", ["Trail Running"], "00987654321"),
+                new Atleta("Atleta 3", "1995-03-20", "Chile", ["Maratona", "Trail Running"], "111222333"),
+                new Atleta("Atleta 4", "1992-07-10", "Uruguai", ["Maratona"], "444555666"),
+                new Atleta("Atleta 5", "1988-11-25", "Paraguai", ["Trail Running"], "777888999")
             ];
         }
 
@@ -444,20 +447,57 @@ export class CompeticaoController {
             vetCompeticoesSalvas = JSON.parse(strJSONVetCompeticoes);
         }
         if (vetCompeticoesSalvas.length > 0) {
-            vetCompeticoesSalvas.forEach((objLitCompeticao, indice) => {
+            vetCompeticoesSalvas.forEach(objLitCompeticao => {
 
-                if (vetCompeticoesSalvas[indice].modalidade === "Trail Running") {
-                    this.#vetCompeticoes.push(new TrailRunning(objLitCompeticao.nome, objLitCompeticao.local, objLitCompeticao.data, objLitCompeticao.distancia, objLitCompeticao.capacidade, objLitCompeticao.tipoTerreno, objLitCompeticao.nivelDificuldade, objLitCompeticao.checkpoints, objLitCompeticao.tipoDisputa));
+                let participantes = [];
+
+                for (let documento of objLitCompeticao.participantes) {
+                    let atleta = this.#buscarAtleta(documento);
+
+                    if (atleta !== undefined) {
+                        participantes.push(atleta);
+                    }
                 }
-                if (vetCompeticoesSalvas[indice].modalidade === "Maratona") {
-                    this.#vetCompeticoes.push(new Maratona(objLitCompeticao.nome, objLitCompeticao.local, objLitCompeticao.data, objLitCompeticao.distancia, objLitCompeticao.capacidade, objLitCompeticao.altimetria, objLitCompeticao.percursoUrbano));
+
+                if (objLitCompeticao.modalidade === "Trail Running") {
+                    this.#vetCompeticoes.push(new TrailRunning(
+                        objLitCompeticao.nome,
+                        objLitCompeticao.local,
+                        objLitCompeticao.data,
+                        objLitCompeticao.distancia,
+                        objLitCompeticao.capacidade,
+                        objLitCompeticao.tipoTerreno,
+                        objLitCompeticao.nivelDificuldade,
+                        objLitCompeticao.checkpoints,
+                        objLitCompeticao.tipoDisputa,
+                        participantes
+                    ));
+                }
+
+                if (objLitCompeticao.modalidade === "Maratona") {
+                    this.#vetCompeticoes.push(new Maratona(
+                        objLitCompeticao.nome,
+                        objLitCompeticao.local,
+                        objLitCompeticao.data,
+                        objLitCompeticao.distancia,
+                        objLitCompeticao.capacidade,
+                        objLitCompeticao.altimetria,
+                        objLitCompeticao.percursoUrbano,
+                        participantes
+                    ));
                 }
             });
+
         } else {
             this.#vetCompeticoes = [
-                new TrailRunning("Campeonato Brasileiro", "São Paulo", "2023-08-15", 42, 100, "Montanhoso", "Difícil", 5, "Individual"),
-                new Maratona("Campeonato Estadual", "Rio de Janeiro", "2023-09-20", 42, 100, 350, true, [])
+                new TrailRunning("Campeonato Brasileiro", "São Paulo",
+                    "2023-08-15", 42, 100, "Montanhoso",
+                    "Difícil", 5, "Individual"),
+
+                new Maratona("Campeonato Estadual", "Rio de Janeiro",
+                    "2023-09-20", 42, 100, 350, true, [])
             ];
+
         }
     }
 }
