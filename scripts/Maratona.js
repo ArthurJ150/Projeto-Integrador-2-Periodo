@@ -31,23 +31,20 @@ export class Maratona extends Competicao {
     }
 
     // Complementa o resumo geral com altimetria e tipo de percurso.
-    gerarResumo() {
-        return `${super.gerarResumo()}
+    toString() {
+        return `${super.toString()}
         \nAltimetria: ${this.#altimetria} m
         \nPercurso Urbano: ${this.#percursoUrbano ? "Sim" : "Não"}`;
     }
     // Inclui a modalidade e os dados exclusivos na serialização.
-    stringify() {
-        return JSON.stringify({
-            ...JSON.parse(super.stringify()),
-            modalidade: "Maratona",
-            altimetria: this.#altimetria,
-            percursoUrbano: this.#percursoUrbano
-        });
+    obterModalidade() {
+        return "Maratona";
     }
 
-    // Mantém compatibilidade com a grafia alternativa usada anteriormente.
-    stringfy() {
-        return this.stringify();
+    obterDados() {
+        let dados = super.obterDados();
+        dados.altimetria = this.#altimetria;
+        dados.percursoUrbano = this.#percursoUrbano;
+        return dados;
     }
 }

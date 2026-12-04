@@ -8,7 +8,7 @@ export class CompeticaoController {
     #vetCompeticoes;
     #vetAtletas;
 
-    // Inicializa as listas vazias e restaura os dados persistidos.
+    // Inicializa as listas vazias.
     constructor() {
         this.#vetCompeticoes = [];
         this.#vetAtletas = [];
@@ -19,15 +19,35 @@ export class CompeticaoController {
 
     // ---------- Métodos para Atletas ----------
     // Localiza um atleta pelo documento de identidade.
-    consultarAtleta(docIdentidade) {
+    #buscarAtleta(docIdentidade) {
         return this.#vetAtletas.find(atleta => atleta.docIdentidade === docIdentidade);
+    }
+
+    // DTO: a View recebe dados, nunca a instância de Atleta.
+    #dadosAtleta(atleta) {
+        return {
+            nome: atleta.nome,
+            docIdentidade: atleta.docIdentidade,
+            dataNascimento: atleta.dataNascimento,
+            idade: this.calcularIdade(atleta.dataNascimento),
+            nacionalidade: atleta.nacionalidade,
+            modalidade: atleta.modalidade,
+            habilitado: atleta.habilitado
+        };
+    }
+
+    consultarAtleta(docIdentidade) {
+        let atleta = this.#buscarAtleta(docIdentidade);
+        if (atleta !== undefined) {
+            return this.#dadosAtleta(atleta);
+        }
     }
 
     // Cadastra um atleta novo, impedindo documentos repetidos.
     cadastrarAtleta(nome, dataNascimento, nacionalidade, modalidade, docIdentidade) {
-        let atleta = this.consultarAtleta(docIdentidade);
+        let atleta = this.#buscarAtleta(docIdentidade);
         if (atleta === undefined) {
-            this.#vetAtletas.push(new Atleta(nome, dataNascimento, nacionalidade, modalidade, docIdentidade));
+            this.#vetAtletas.push(new Atleta(nome, dataNascimento, nacionalidade, [modalidade], docIdentidade));
             this.salvarLocalStorage();
             return true;
         }
@@ -36,15 +56,15 @@ export class CompeticaoController {
 
     // Atualiza os dados de um atleta já cadastrado.
     atualizarAtleta(docIdentidade, nome, dataNascimento, nacionalidade, modalidade) {
-        let atleta = this.consultarAtleta(docIdentidade);
+        let atleta = this.#buscarAtleta(docIdentidade);
         if (atleta !== undefined) {
-            if (nome !== "" || nome !== atleta.nome) {
+            if (nome !== "" && nome !== undefined && nome !== atleta.nome) {
                 atleta.nome = nome;
             }
-            if (dataNascimento !== "" || dataNascimento !== atleta.dataNascimento) {
+            if (dataNascimento !== "" && dataNascimento !== undefined && dataNascimento !== atleta.dataNascimento) {
                 atleta.dataNascimento = dataNascimento;
             }
-            if (nacionalidade !== "" || nacionalidade !== atleta.nacionalidade) {
+            if (nacionalidade !== "" && nacionalidade !== undefined && nacionalidade !== atleta.nacionalidade) {
                 atleta.nacionalidade = nacionalidade;
             }
             if (modalidade !== "") {
@@ -61,7 +81,7 @@ export class CompeticaoController {
         //IMPORTANTE: a função de exlcuir um atleta não o remove do sistema, apenas muda seu status para desabilitado
         // Isso é feito para manter o histórico de participações do atleta em competições
         // Atletas desabilitados não serão mostrados nas listagens e não poderão ser inscritos em novas competições
-        let atleta = this.consultarAtleta(docIdentidade);
+        let atleta = this.#buscarAtleta(docIdentidade);
         if (atleta !== undefined) {
             atleta.habilitado = false;
             this.salvarLocalStorage();
@@ -86,57 +106,37 @@ export class CompeticaoController {
 
     // Formata os atletas ativos em objetos usados pela View.
     listarAtletas() {
-        var vetObjLiteraisAtletals = [];
-        this.#vetAtletas.forEach(atleta => {
+        let vetObjLiteraisAtletas = [];
+        for (let atleta of this.#vetAtletas) {
             if (atleta.habilitado) {
-                vetObjLiteraisAtletals.push({
-                    nome: atleta.nome,
-                    // A View precisa da chave para abrir a ficha certa, inclusive entre homônimos.
-                    docIdentidade: atleta.docIdentidade,
-                    idade: this.calcularIdade(atleta.dataNascimento),
-                    nacionalidade: atleta.nacionalidade,
-                    modalidade: atleta.modalidade
-                });
+                vetObjLiteraisAtletas.push(this.#dadosAtleta(atleta));
             }
-        });
-        return vetObjLiteraisAtletals;
+        }
+        return vetObjLiteraisAtletas;
     }
-
     // Filtra atletas habilitados pela modalidade informada.
     filtrarAtletasPorModalidade(modalidade) {
-        var vetObjLiteraisAtletals = [];
-        this.#vetAtletas.forEach(atleta => {
+        let vetObjLiteraisAtletas = [];
+        for (let atleta of this.#vetAtletas) {
             if (atleta.habilitado && atleta.modalidade.includes(modalidade)) {
-                vetObjLiteraisAtletals.push({
-                    nome: atleta.nome,
-                    idade: this.calcularIdade(atleta.dataNascimento),
-                    nacionalidade: atleta.nacionalidade,
-                    modalidade: atleta.modalidade
-                });
+                vetObjLiteraisAtletas.push(this.#dadosAtleta(atleta));
             }
-        });
-        return vetObjLiteraisAtletals;
+        }
+        return vetObjLiteraisAtletas;
     }
-
     // Filtra atletas habilitados pelo texto do nome.
     filtrarAtletasPorNome(nome) {
-        var vetObjLiteraisAtletals = [];
-        this.#vetAtletas.forEach(atleta => {
+        let vetObjLiteraisAtletas = [];
+        for (let atleta of this.#vetAtletas) {
             if (atleta.habilitado && atleta.nome.includes(nome)) {
-                vetObjLiteraisAtletals.push({
-                    nome: atleta.nome,
-                    idade: this.calcularIdade(atleta.dataNascimento),
-                    nacionalidade: atleta.nacionalidade,
-                    modalidade: atleta.modalidade
-                });
+                vetObjLiteraisAtletas.push(this.#dadosAtleta(atleta));
             }
-        });
-        return vetObjLiteraisAtletals;
+        }
+        return vetObjLiteraisAtletas;
     }
-
     // Lista as competições nas quais um atleta participou.
     mostrarCompeticoesParticipadasPorAtleta(docIdentidade) {
-        let atleta = this.consultarAtleta(docIdentidade);
+        let atleta = this.#buscarAtleta(docIdentidade);
         if (atleta !== undefined) {
             var vetObjLiteraisCompeticoes = [];
             this.#vetCompeticoes.forEach(competicao => {
@@ -145,7 +145,7 @@ export class CompeticaoController {
                         nome: competicao.nome,
                         data: competicao.data,
                         local: competicao.local,
-                        modalidade: competicao instanceof Maratona ? "Maratona" : "Trail Running"
+                        modalidade: competicao.obterModalidade()
                     });
                 }
             });
@@ -156,13 +156,33 @@ export class CompeticaoController {
 
     // ---------- Métodos para Competições ----------
     // Localiza uma competição pelo nome.
-    consultarCompeticao(nome) {
+    #buscarCompeticao(nome) {
         return this.#vetCompeticoes.find(competicao => competicao.nome === nome);
+    }
+
+    // DTO comum a todas as competições, com a quantidade de inscritos.
+    #dadosCompeticao(competicao) {
+        let dados = competicao.obterDados();
+        dados.qtdInscritos = competicao.participantes.length;
+        dados.vagasDisponiveis = Math.max(0, dados.capacidade - dados.qtdInscritos);
+        // A ficha recebe os participantes como objetos literais.
+        dados.participantes = [];
+        for (let atleta of competicao.participantes) {
+            dados.participantes.push(this.#dadosAtleta(atleta));
+        }
+        return dados;
+    }
+
+    consultarCompeticao(nome) {
+        let competicao = this.#buscarCompeticao(nome);
+        if (competicao !== undefined) {
+            return this.#dadosCompeticao(competicao);
+        }
     }
 
     // Cria uma Maratona nova quando o nome ainda não existe.
     cadastrarMaratona(nome, local, data, distancia, capacidade, altimetria, percursoUrbano) {
-        let competicao = this.consultarCompeticao(nome);
+        let competicao = this.#buscarCompeticao(nome);
         if (competicao === undefined) {
             this.#vetCompeticoes.push(new Maratona(nome, local, data, distancia, capacidade, altimetria, percursoUrbano));
             this.salvarLocalStorage();
@@ -172,32 +192,34 @@ export class CompeticaoController {
     }
 
     // Usa o nome anterior para localizar a prova durante uma renomeação e evitar nomes duplicados.
-    // Usa o nome anterior para localizar a prova durante uma renomeação e evitar nomes duplicados.
     editarMaratona(nome, local, data, distancia, capacidade, altimetria, percursoUrbano, nomeAnterior = nome) {
-        let competicao = this.consultarCompeticao(nomeAnterior);
-        if (nome !== nomeAnterior && this.consultarCompeticao(nome) !== undefined) {
+        let competicao = this.#buscarCompeticao(nomeAnterior);
+        if (nome !== "" && nome !== undefined && nome !== nomeAnterior && this.#buscarCompeticao(nome) !== undefined) {
             return false;
         }
-        if (competicao !== undefined && competicao instanceof Maratona) {
-            if (nome !== "" || nome !== competicao.nome) {
+        if (competicao !== undefined && competicao.obterModalidade() === "Maratona") {
+            if (capacidade !== "" && capacidade !== undefined && capacidade < Math.max(1, competicao.participantes.length)) {
+                return false;
+            }
+            if (nome !== "" && nome !== undefined && nome !== competicao.nome) {
                 competicao.nome = nome;
             }
-            if (local !== "" || local !== competicao.local) {
+            if (local !== "" && local !== undefined && local !== competicao.local) {
                 competicao.local = local;
             }
-            if (data !== "" || data !== competicao.data) {
+            if (data !== "" && data !== undefined && data !== competicao.data) {
                 competicao.data = data;
             }
-            if (distancia !== "" || distancia !== competicao.distancia) {
+            if (distancia !== "" && distancia !== undefined && distancia !== competicao.distancia) {
                 competicao.distancia = distancia;
             }
-            if (capacidade !== "" || capacidade !== competicao.capacidade) {
+            if (capacidade !== "" && capacidade !== undefined && capacidade !== competicao.capacidade) {
                 competicao.capacidade = capacidade;
             }
-            if (altimetria !== "" || altimetria !== competicao.altimetria) {
+            if (altimetria !== "" && altimetria !== undefined && altimetria !== competicao.altimetria) {
                 competicao.altimetria = altimetria;
             }
-            if (percursoUrbano !== "" || percursoUrbano !== competicao.percursoUrbano) {
+            if (percursoUrbano !== "" && percursoUrbano !== undefined && percursoUrbano !== competicao.percursoUrbano) {
                 competicao.percursoUrbano = percursoUrbano;
             }
             this.salvarLocalStorage();
@@ -208,7 +230,7 @@ export class CompeticaoController {
 
     // Cria um Trail Running novo quando o nome ainda não existe.
     cadastrarTrailRunning(nome, local, data, distancia, capacidade, tipoTerreno, nivelDificuldade, checkpoints, tipoDisputa) {
-        let competicao = this.consultarCompeticao(nome);
+        let competicao = this.#buscarCompeticao(nome);
         if (competicao === undefined) {
             this.#vetCompeticoes.push(new TrailRunning(nome, local, data, distancia, capacidade, tipoTerreno, nivelDificuldade, checkpoints, tipoDisputa));
             this.salvarLocalStorage();
@@ -220,36 +242,39 @@ export class CompeticaoController {
     // Atualiza os dados específicos de um Trail Running existente.
     // Usa o nome anterior para localizar a prova durante uma renomeação e evitar nomes duplicados.
     editarTrailRunning(nome, local, data, distancia, capacidade, tipoTerreno, nivelDificuldade, checkpoints, tipoDisputa, nomeAnterior = nome) {
-        let competicao = this.consultarCompeticao(nomeAnterior);
-        if (nome !== nomeAnterior && this.consultarCompeticao(nome) !== undefined) {
+        let competicao = this.#buscarCompeticao(nomeAnterior);
+        if (nome !== "" && nome !== undefined && nome !== nomeAnterior && this.#buscarCompeticao(nome) !== undefined) {
             return false;
         }
-        if (competicao !== undefined && competicao instanceof TrailRunning) {
-            if (nome !== "" || nome !== competicao.nome) {
+        if (competicao !== undefined && competicao.obterModalidade() === "Trail Running") {
+            if (capacidade !== "" && capacidade !== undefined && capacidade < Math.max(1, competicao.participantes.length)) {
+                return false;
+            }
+            if (nome !== "" && nome !== undefined && nome !== competicao.nome) {
                 competicao.nome = nome;
             }
-            if (local !== "" || local !== competicao.local) {
+            if (local !== "" && local !== undefined && local !== competicao.local) {
                 competicao.local = local;
             }
-            if (data !== "" || data !== competicao.data) {
+            if (data !== "" && data !== undefined && data !== competicao.data) {
                 competicao.data = data;
             }
-            if (distancia !== "" || distancia !== competicao.distancia) {
+            if (distancia !== "" && distancia !== undefined && distancia !== competicao.distancia) {
                 competicao.distancia = distancia;
             }
-            if (capacidade !== "" || capacidade !== competicao.capacidade) {
+            if (capacidade !== "" && capacidade !== undefined && capacidade !== competicao.capacidade) {
                 competicao.capacidade = capacidade;
             }
-            if (tipoTerreno !== "" || tipoTerreno !== competicao.tipoTerreno) {
+            if (tipoTerreno !== "" && tipoTerreno !== undefined && tipoTerreno !== competicao.tipoTerreno) {
                 competicao.tipoTerreno = tipoTerreno;
             }
-            if (nivelDificuldade !== "" || nivelDificuldade !== competicao.nivelDificuldade) {
+            if (nivelDificuldade !== "" && nivelDificuldade !== undefined && nivelDificuldade !== competicao.nivelDificuldade) {
                 competicao.nivelDificuldade = nivelDificuldade;
             }
-            if (checkpoints !== "" || checkpoints !== competicao.checkpoints) {
+            if (checkpoints !== "" && checkpoints !== undefined && checkpoints !== competicao.checkpoints) {
                 competicao.checkpoints = checkpoints;
             }
-            if (tipoDisputa !== "" || tipoDisputa !== competicao.tipoDisputa) {
+            if (tipoDisputa !== "" && tipoDisputa !== undefined && tipoDisputa !== competicao.tipoDisputa) {
                 competicao.tipoDisputa = tipoDisputa;
             }
             this.salvarLocalStorage();
@@ -260,7 +285,7 @@ export class CompeticaoController {
 
     // Remove uma competição da lista em memória.
     deletarCompeticao(nome) {
-        let competicao = this.consultarCompeticao(nome);
+        let competicao = this.#buscarCompeticao(nome);
         if (competicao !== undefined) {
             const index = this.#vetCompeticoes.indexOf(competicao);
             this.#vetCompeticoes.splice(index, 1);
@@ -270,11 +295,51 @@ export class CompeticaoController {
         return false;
     }
 
+    #podeInscrever(competicao, atleta) {
+        return competicao !== undefined && atleta !== undefined && //Verifica se a competição e o atleta existem
+            atleta.habilitado && //Verifica se o atleta está habilitado
+            atleta.modalidade.includes(competicao.obterModalidade()) && //Verifica se a modalidade do atleta é compatível com a modalidade da competição
+            competicao.participantes.length < competicao.capacidade && //Verifica se a competição ainda tem vagas disponíveis
+            !competicao.participantes.includes(atleta); //Verifica se o atleta já está inscrito na competição
+    }
+
+    listarAtletasDisponiveis(nomeCompeticao) {
+        let competicao = this.#buscarCompeticao(nomeCompeticao);
+        let atletas = [];
+        for (let atleta of this.#vetAtletas) {
+            if (this.#podeInscrever(competicao, atleta)) {
+                atletas.push(this.#dadosAtleta(atleta));
+            }
+        }
+        return atletas;
+    }
+
+    // Cadastro e inscrição juntos, somente após verificar as regras.
+    cadastrarNovoInscrito(nomeCompeticao, nome, data, pais, modalidade, documento) {
+        let competicao = this.#buscarCompeticao(nomeCompeticao);
+        if (competicao === undefined || competicao.participantes.length >= competicao.capacidade) {
+            return "SEM_VAGAS";
+        }
+        if (modalidade !== competicao.obterModalidade()) {
+            return "MODALIDADE_INCOMPATIVEL";
+        }
+        if (this.#buscarAtleta(documento) !== undefined) {
+            return "CPF_EXISTENTE";
+        }
+        let atleta = new Atleta(nome, data, pais, modalidade, documento);
+        if (this.#podeInscrever(competicao, atleta) && competicao.adicionarParticipante(atleta)) {
+            this.#vetAtletas.push(atleta);
+            this.salvarLocalStorage();
+            return "SUCESSO";
+        }
+        return "INDISPONIVEL";
+    }
+
     // Inscreve um atleta em uma competição, respeitando as regras do modelo.
     cadastrarAtletaEmCompeticao(nomeCompeticao, docIdentidade) {
-        let competicao = this.consultarCompeticao(nomeCompeticao);
-        let atleta = this.consultarAtleta(docIdentidade);
-        if (competicao !== undefined && competicao.adicionarParticipante(atleta)) {
+        let competicao = this.#buscarCompeticao(nomeCompeticao);
+        let atleta = this.#buscarAtleta(docIdentidade);
+        if (this.#podeInscrever(competicao, atleta) && competicao.adicionarParticipante(atleta)) {
             // A gravação fica direto no if para simplificar o fluxo e só ocorre após a inclusão.
             this.salvarLocalStorage();
             return true;
@@ -285,8 +350,8 @@ export class CompeticaoController {
     // Remove a inscrição de um atleta em uma competição.
     // A ação Remover da tabela precisa atualizar o modelo e persistir a remoção.
     removerAtletaDaCompeticao(nomeCompeticao, docIdentidade) {
-        let competicao = this.consultarCompeticao(nomeCompeticao);
-        let atleta = this.consultarAtleta(docIdentidade);
+        let competicao = this.#buscarCompeticao(nomeCompeticao);
+        let atleta = this.#buscarAtleta(docIdentidade);
         if (competicao !== undefined && competicao.removerParticipante(atleta)) {
             this.salvarLocalStorage();
             return true;
@@ -297,49 +362,24 @@ export class CompeticaoController {
     // Retorna competições filtradas pela modalidade.
     filtrarCompeticoesPorModalidade(modalidade) {
         let vetObjLiteraisCompeticoes = [];
-        this.#vetCompeticoes.forEach(competicao => {
-            if (competicao instanceof Maratona && modalidade === "Maratona") {
-                vetObjLiteraisCompeticoes.push({
-                    nome: competicao.nome,
-                    local: competicao.local,
-                    data: competicao.data,
-                    distancia: competicao.distancia,
-                    capacidade: competicao.capacidade,
-                    modalidade: competicao instanceof Maratona ? "Maratona" : "Trail Running"
-                });
-            } else if (competicao instanceof TrailRunning && modalidade === "Trail Running") {
-                vetObjLiteraisCompeticoes.push({
-                    nome: competicao.nome,
-                    local: competicao.local,
-                    data: competicao.data,
-                    distancia: competicao.distancia,
-                    capacidade: competicao.capacidade,
-                    modalidade: competicao instanceof Maratona ? "Maratona" : "Trail Running"
-                });
+        for (let competicao of this.#vetCompeticoes) {
+            if (competicao.obterModalidade() === modalidade) {
+                vetObjLiteraisCompeticoes.push(this.#dadosCompeticao(competicao));
             }
-        });
+        }
         return vetObjLiteraisCompeticoes;
     }
-
     // Retorna competições cujo nome contém o texto pesquisado.
     filtrarCompeticoesPorNome(nome) {
         let vetObjLiteraisCompeticoes = [];
-        this.#vetCompeticoes.forEach(competicao => {
+        for (let competicao of this.#vetCompeticoes) {
             if (competicao.nome.includes(nome)) {
-                vetObjLiteraisCompeticoes.push({
-                    nome: competicao.nome,
-                    local: competicao.local,
-                    data: competicao.data,
-                    distancia: competicao.distancia,
-                    capacidade: competicao.capacidade,
-                    modalidade: competicao instanceof Maratona ? "Maratona" : "Trail Running"
-                });
+                vetObjLiteraisCompeticoes.push(this.#dadosCompeticao(competicao));
             }
-        });
+        }
         return vetObjLiteraisCompeticoes;
     }
-
-    // Salva os dois vetores, inclusive quando estiverem vazios.
+    // Salva os vetores, inclusive quando estiverem vazios.
     salvarLocalStorage() {
         let strJSONVetCompeticoes = "[";
 

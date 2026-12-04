@@ -55,22 +55,24 @@ export class TrailRunning extends Competicao {
     }
 
     // Complementa o resumo geral com terreno, dificuldade e disputa.
-    gerarResumo() {
-        return `${super.gerarResumo()}
+    toString() {
+        return `${super.toString()}
         \nTipo de Terreno: ${this.#tipoTerreno}
         \nNível de Dificuldade: ${this.#nivelDificuldade}
         \nCheckpoints: ${this.#checkpoints}
         \nTipo de Disputa: ${this.#tipoDisputa}`;
     }
     // Inclui a modalidade e seus campos exclusivos na serialização.
-    stringify() {
-        return JSON.stringify({
-            ...JSON.parse(super.stringify()),
-            modalidade: "Trail Running",
-            tipoTerreno: this.#tipoTerreno,
-            nivelDificuldade: this.#nivelDificuldade,
-            checkpoints: this.#checkpoints,
-            tipoDisputa: this.#tipoDisputa
-        });
+    obterModalidade() {
+        return "Trail Running";
+    }
+
+    obterDados() {
+        let dados = super.obterDados();
+        dados.tipoTerreno = this.#tipoTerreno;
+        dados.nivelDificuldade = this.#nivelDificuldade;
+        dados.checkpoints = this.#checkpoints;
+        dados.tipoDisputa = this.#tipoDisputa;
+        return dados;
     }
 }

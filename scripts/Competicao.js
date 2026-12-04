@@ -98,7 +98,7 @@ export class Competicao {
     }
 
     // Gera um resumo textual reutilizado pelas modalidades específicas.
-    gerarResumo() {
+    toString() {
         return `Corrida: ${this.#nome}
         \nLocal: ${this.#local}
         \nData: ${this.#data}
@@ -107,14 +107,29 @@ export class Competicao {
         \nParticipantes: ${this.#participantes.map((atleta) => atleta.nome).join(", ")}`;
     }
     // Converte a competição e seus participantes em dados JSON persistíveis.
-    stringify() {
-        return JSON.stringify({
+    obterModalidade() {
+        return "Competição";
+    }
+
+    // Objeto literal com os campos comuns; as subclasses acrescentam seus campos.
+    obterDados() {
+        let participantes = [];
+        for (let atleta of this.#participantes) {
+            participantes.push(atleta.docIdentidade);
+        }
+        return {
             nome: this.#nome,
             local: this.#local,
             data: this.#data,
             distancia: this.#distancia,
             capacidade: this.#capacidade,
-            participantes: this.#participantes.map((atleta) => atleta.stringify())
-        });
+            modalidade: this.obterModalidade(),
+            participantes: participantes
+        };
+    }
+
+    stringify() {
+        // Polimorfismo: this.obterDados() executa a versão da subclasse.
+        return JSON.stringify(this.obterDados());
     }
 }

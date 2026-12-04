@@ -10,18 +10,22 @@ Projeto Integrador do 2º período para gerenciar competições esportivas e atl
 
 | **Relatório** | Consultar a capacidade, as vagas ocupadas e as vagas disponíveis por competição, com uma linha de totais.
 
-Na ficha do atleta, o rótulo **Participou** indica uma inscrição em uma competição cuja data já passou. A exclusão de um atleta libera suas vagas nas competições vinculadas.
+Na ficha do atleta, o rótulo **Participou** indica uma inscrição em uma competição cuja data já passou. A exclusão de um atleta o desativa; suas inscrições existentes são mantidas para preservar o histórico.
 
 ## Como inscrever um atleta
 
 1. Na aba **Competições**, escolha um evento e clique em **Gerenciar inscritos**.
 2. Clique em **Inscrever Atleta**.
 3. Escolha uma das opções na janela:
-   - **Atleta Cadastrado** — digite parte do nome, selecione um resultado e clique em **Confirmar Inscrição**. A busca aceita nomes sem acentos e mostra até 20 resultados por vez.
+   - **Atleta Cadastrado** — digite parte do nome, selecione um resultado e clique em **Confirmar Inscrição**. A busca aceita nomes sem acentos.
    - **Novo Atleta** — preencha o formulário e clique em **Cadastrar e Inscrever** para salvar o atleta e sua inscrição juntos.
 
-Somente atletas que ainda têm uma inscrição disponível naquela competição aparecem na busca, e a inscrição respeita o limite de vagas.
+Somente atletas ativos, da modalidade da competição e ainda não inscritos aparecem na busca quando há vagas.
 
 ## Onde os dados ficam salvos
 
 Cadastros, alterações e inscrições ficam no `localStorage` do navegador. Eles continuam disponíveis ao recarregar a página no mesmo perfil do navegador e pelo mesmo endereço. A limpeza dos dados armazenados da página apaga as alterações locais.
+
+## Como executar
+
+Abra a pasta com o Live Server do VS Code (ou outro servidor HTTP local) e acesse `index.html`. No primeiro acesso, `carregarDados()` cria os dados fictícios diretamente pelo método `#criarDadosIniciais()`. Depois, utiliza apenas o `localStorage`. Para testar a carga inicial novamente, use uma janela anônima ou limpe os dados locais do projeto (isso apaga os cadastros, alterações e inscrições salvos).

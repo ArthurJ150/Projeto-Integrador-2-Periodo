@@ -12,8 +12,10 @@ export class Atleta {
         this.#nome = nome;
         this.#dataNascimento = dataNascimento;
         this.#nacionalidade = nacionalidade;
-        this.#docIdentidade = docIdentidade;
-        this.adicionarModalidade(modalidade);
+        this.#docIdentidade = String(docIdentidade);
+        for (let item of modalidade) {
+            this.adicionarModalidade(item);
+        }
     }
 
     // Métodos de acesso permitem consultar ou alterar os dados encapsulados.
@@ -59,10 +61,12 @@ export class Atleta {
 
     // Adiciona uma modalidade à lista de modalidades do atleta.
     adicionarModalidade(modalidade) {
-        this.#modalidade.push(modalidade);
-        return true;
+        if (typeof modalidade === "string" && modalidade !== "" && !this.#modalidade.includes(modalidade)) {
+            this.#modalidade.push(modalidade);
+            return true;
+        }
+        return false;
     }
-
     // Remove uma modalidade existente e informa se a operação foi realizada.
     removerModalidade(modalidade) {
         const index = this.#modalidade.indexOf(modalidade);
